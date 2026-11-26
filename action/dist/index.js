@@ -78835,7 +78835,7 @@ const assertValidOperator = (op) => {
 const compareVersions = (v1, op, v2) => {
     return compare(v1, v2, op);
 };
-const defaultNaqtSource = "https://github.com/jdpurcell/naqt/releases/download/latest/naqt.zip";
+const defaultNaqtSource = "https://github.com/jdpurcell/naqt/releases/latest/download/naqt.zip";
 const validateUrl = (url) => {
     new URL(url);
 };
@@ -78912,7 +78912,7 @@ const locateQtArchDir = (installDir, host) => {
         const archDir = path.basename(archPath);
         const versionDir = path.basename(path.join(archPath, ".."));
         return (/^6\.\d+\.\d+$/.test(versionDir) &&
-            (/^(android.*|harmonyos.*|ios|wasm.*)$/.test(archDir) ||
+            (/^(android.*|harmonyos.*|ios.*|wasm.*)$/.test(archDir) ||
                 (/^msvc.*_arm64$/.test(archDir) && host !== "windows_arm64")));
     });
     if (crossCompileArchDirs.length) {
@@ -79247,7 +79247,7 @@ const run = async () => {
             }
         }
         const execInstallerCommand = async (args) => {
-            if (inputs.useNaqt && args[0] === "install-qt") {
+            if (inputs.useNaqt && (args[0] === "install-qt" || args[0] === "info")) {
                 const baseArgs = inputs.naqtSource.kind === "git" ? ["run", "--"] : ["naqt.dll"];
                 return execDotNet(naqtDir, [...baseArgs, ...args]);
             }
@@ -79271,6 +79271,9 @@ const run = async () => {
                 await execInstallerCommand(["install-qt-official", ...qtArgs]);
             }
             else {
+                if (inputs.useNaqt) {
+                    await execInstallerCommand(["info"]);
+                }
                 const qtArgs = [
                     inputs.host,
                     inputs.target,
