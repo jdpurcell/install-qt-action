@@ -14,7 +14,7 @@ const compareVersions = (v1: string, op: CompareOperator, v2: string): boolean =
   return compare(v1, v2, op);
 };
 
-const defaultNaqtSource = "https://github.com/jdpurcell/naqt/releases/download/latest/naqt.zip";
+const defaultNaqtSource = "https://github.com/jdpurcell/naqt/releases/latest/download/naqt.zip";
 
 type NaqtSource =
   | { readonly kind: "archive"; readonly spec: string; readonly url: string }
@@ -480,7 +480,7 @@ const run = async (): Promise<void> => {
     }
 
     const execInstallerCommand = async (args: readonly string[]): Promise<number> => {
-      if (inputs.useNaqt && args[0] === "install-qt") {
+      if (inputs.useNaqt && (args[0] === "install-qt" || args[0] === "info")) {
         const baseArgs = inputs.naqtSource.kind === "git" ? ["run", "--"] : ["naqt.dll"];
         return execDotNet(naqtDir, [...baseArgs, ...args]);
       } else {
@@ -503,6 +503,9 @@ const run = async (): Promise<void> => {
         ];
         await execInstallerCommand(["install-qt-official", ...qtArgs]);
       } else {
+        if (inputs.useNaqt) {
+          await execInstallerCommand(["info"]);
+        }
         const qtArgs = [
           inputs.host,
           inputs.target,
