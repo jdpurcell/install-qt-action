@@ -453,7 +453,14 @@ const run = async (): Promise<void> => {
       } else {
         const naqtZip = `naqt-${naqtSourceId}.zip`;
         await exec("curl", ["-fsSL", inputs.naqtSource.url, "-o", naqtZip], execOpt);
-        await exec("unzip", ["-q", naqtZip, "-d", naqtDirName], execOpt);
+        if (process.platform === "win32") {
+          // Use Windows bsdtar because tar on PATH may not support ZIP files.
+          const tar = path.join(process.env.SystemRoot!, "System32", "tar.exe");
+          await fs.promises.mkdir(naqtDir);
+          await exec(tar, ["-xf", naqtZip, "-C", naqtDirName], execOpt);
+        } else {
+          await exec("unzip", ["-q", naqtZip, "-d", naqtDirName], execOpt);
+        }
         await fs.promises.unlink(path.join(tempDir, naqtZip));
       }
     }
